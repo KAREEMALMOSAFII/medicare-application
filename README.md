@@ -1,5 +1,7 @@
 # Medicare
 
+[![CI](https://github.com/KAREEMALMOSAFII/medicare-application/actions/workflows/ci.yml/badge.svg)](https://github.com/KAREEMALMOSAFII/medicare-application/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A REST API that connects **pharmacies** with **medicine warehouses**. Warehouses publish their stock, pharmacies browse and search it, place orders and follow them through to payment, and both sides get monthly reports. Built with Laravel 10, MySQL and Passport token authentication.
 
 It was a team university project; this repository is the backend.
