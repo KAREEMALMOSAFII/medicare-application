@@ -1,67 +1,50 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Medicare
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A REST API that connects **pharmacies** with **medicine warehouses**. Warehouses publish their stock, pharmacies browse and search it, place orders and follow them through to payment, and both sides get monthly reports. Built with Laravel 10, MySQL and Passport token authentication.
 
-## About Laravel
+It was a team university project; this repository is the backend.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Two account types** with separate registration and login: `warehouse` and `pharmacy`. Password reset and profile editing are included.
+- **Token auth** with Laravel Passport on every protected route.
+- **Product catalogue.** Warehouses create, edit and delete products (scientific name, trade name, type, company, quantity, price, expiry date). Pharmacies browse all products, search by name, filter by type and list the products of one warehouse.
+- **Favorites.** A pharmacy can save products and warehouses.
+- **Orders.** A pharmacy places an order with its content as JSON. Warehouse and pharmacy each have their own list, detail, edit and delete endpoints, with `status` and `pay_status` fields.
+- **Monthly reports** of orders for each warehouse and pharmacy.
+- **Expiry cleanup.** The `ex_date` Artisan command deletes products past their expiry date, and the scheduler runs it every minute.
+- **Notifications** when an order is created.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Endpoints
 
-## Learning Laravel
+Everything is under `/api`. Routes marked **auth** need `Authorization: Bearer <token>`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Area | Routes |
+| --- | --- |
+| Accounts | `POST /warehouse/register`, `/warehouse/login`, `/warehouse/forget`, `/pharmacy/register`, `/pharmacy/login`, `/pharmacy/forget`; **auth:** `GET /logout`, `POST /reset_password`, `/edit_information`, `DELETE /delete_user` |
+| Products | `GET /all_products`, `/one_product/{id}`, `/pharmacy/searching/{name}`, `/show_all_warehouses`, `/show_products_in_warehouse/{id}`, `/show_types`; `POST /show_all_products_in_one_type`; **auth:** `GET /warehouse/all_products`, `/warehouse/one_product/{name}`, `/show_my_favorites`; `POST /create_product`, `/add_or_delete_from_favorites`; `PUT /edit_product/{id}`; `DELETE /delete_product/{id}` |
+| Orders (**auth**) | `GET /all_orders_warehouse`, `/all_orders_pharmacy`, `/show_one_order_to_warehouse/{id}`, `/show_one_order_to_pharmacy/{id}`; `POST /create_order`, `/edit_orders_warehouse/{id}`, `/edit_orders_pharmacy/{id}`; `DELETE /delete_orders_warehouse/{id}`, `/delete_orders_pharmacy` |
+| Reports (**auth**) | `POST /show_all_reports_warehouse`, `/show_all_reports_pharmacy` |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Data model
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`users` (warehouses and pharmacies) · `products` (belong to a warehouse) · `orders` (a pharmacy and a warehouse, JSON content, status and payment status) · `favorites` · `reports` · `notifications`. See `database/migrations`.
 
-## Laravel Sponsors
+## Run it
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+You need PHP 8.1+, Composer and MySQL.
 
-### Premium Partners
+```bash
+composer install
+cp .env.example .env            # set DB_DATABASE, DB_USERNAME, DB_PASSWORD
+php artisan key:generate
+php artisan migrate
+php artisan passport:install    # creates the Passport keys and clients
+php artisan serve               # http://localhost:8000/api
+php artisan schedule:work       # in a second terminal: runs the expiry cleanup
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Notes
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# medicare-application
+- The routes use mixed naming styles (`snake_case` paths, `camelCase` and lowercase controller names) because they grew organically. Renaming them would break existing API clients, so they were left as they are.
+- Only the default Laravel example tests exist so far.
